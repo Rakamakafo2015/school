@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.sqlite3  
+.env      
+venv/     
+
+# Frontend (Node/NPM/Yarn)
+node_modules/
+dist/     
+build/
+.vite/
+.env.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Docker
+*.pem
+*.key
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/   

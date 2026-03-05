@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine # Используем образ PostgreSQL 15, легковесный alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/ # Сохраняем данные базы данных
+    env_file:
+      - .env # Используем переменные окружения из .env файла
+    ports:
+      - "5432:5432" # Открываем порт PostgreSQL
+    healthcheck: # Проверка работоспособности базы данных
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend # Dockerfile для бэкенда будет находиться в папке ./backend
+    command: python manage.py runserver 0.0.0.0:8000 # Команда для запуска Django
+    volumes:
+      - ./backend:/app # Монтируем локальную папку backend в контейнер
+    ports:
+      - "8000:8000" # Открываем порт для Django
+    env_file:
+      - .env # Используем переменные окружения из .env файла
+    depends_on:
+      db:
+        condition: service_healthy # Запускаем бэкенд только после того, как база данных станет здоровой
+
+  frontend:
+    build: ./frontend # Dockerfile для фронтенда будет находиться в папке ./frontend
+    volumes:
+      - ./frontend:/app # Монтируем локальную папку frontend в контейнер
+      - /app/node_modules # Исключаем node_modules из монтирования, чтобы они были внутри контейнера
+    ports:
+      - "3000:3000" # Открываем порт для React (стандартный для Vite)
+    environment:
+      - VITE_APP_BACKEND_URL=http://localhost:8000 # Передаем URL бэкенда во фронтенд
+    # command: npm run dev # Эта команда будет внутри Dockerfile фронтенда
+
+volumes:
+  postgres_data: # Объявляем именованный том для данных PostgreSQL
